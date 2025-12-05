@@ -1,257 +1,178 @@
 import { useState } from 'react';
 import { Cpu, Database, Zap, CheckCircle } from 'lucide-react';
 
-interface DeSciProject {
+interface Project {
   id: string;
   name: string;
   description: string;
   category: string;
-  rewardRate: number;
-  participants: number;
-  totalContributions: string;
-}
-
-interface UserContribution {
-  projectId: string;
-  projectName: string;
-  hours: number;
-  earned: number;
+  reward: string;
+  contributors: number;
+  progress: number;
 }
 
 export default function DeSci() {
-  const [projects] = useState<DeSciProject[]>([
+  const [projects] = useState<Project[]>([
     {
       id: '1',
-      name: 'Quantum Computing Research',
-      description: 'Contribute compute power to quantum algorithm simulations',
+      name: 'Protein Folding Research',
+      description: 'Contribute compute power to advance protein structure prediction',
       category: 'Compute',
-      rewardRate: 5.5,
-      participants: 1247,
-      totalContributions: '12,450 hrs',
+      reward: '$0.05/hr',
+      contributors: 1234,
+      progress: 67,
     },
     {
       id: '2',
       name: 'Climate Data Analysis',
-      description: 'Share processing power for climate modeling and predictions',
-      category: 'Compute',
-      rewardRate: 4.2,
-      participants: 892,
-      totalContributions: '8,920 hrs',
+      description: 'Share environmental data to improve climate models',
+      category: 'Data',
+      reward: '$0.10/GB',
+      contributors: 856,
+      progress: 45,
     },
     {
       id: '3',
-      name: 'Medical Imaging Dataset',
-      description: 'Contribute anonymized medical data for AI training',
-      category: 'Data',
-      rewardRate: 8.0,
-      participants: 456,
-      totalContributions: '2.4 TB',
+      name: 'Drug Discovery AI',
+      description: 'Train AI models for pharmaceutical research',
+      category: 'Compute',
+      reward: '$0.08/hr',
+      contributors: 2341,
+      progress: 82,
     },
     {
       id: '4',
-      name: 'Protein Folding Simulation',
-      description: 'Help simulate protein structures for drug discovery',
-      category: 'Compute',
-      rewardRate: 6.8,
-      participants: 2103,
-      totalContributions: '24,560 hrs',
+      name: 'Genomic Sequencing',
+      description: 'Contribute to open genomic database',
+      category: 'Data',
+      reward: '$0.15/GB',
+      contributors: 567,
+      progress: 34,
     },
   ]);
 
-  const [contributions, setContributions] = useState<UserContribution[]>([
-    { projectId: '1', projectName: 'Quantum Computing Research', hours: 12.5, earned: 68.75 },
-    { projectId: '2', projectName: 'Climate Data Analysis', hours: 8.0, earned: 33.60 },
-    { projectId: '4', projectName: 'Protein Folding Simulation', hours: 4.0, earned: 27.20 },
-  ]);
+  const [activeContributions, setActiveContributions] = useState<string[]>([]);
 
-  const [selectedProject, setSelectedProject] = useState<DeSciProject | null>(null);
-  const [contributionHours, setContributionHours] = useState('1');
-
-  const handleContribute = () => {
-    if (!selectedProject) return;
-
-    const hours = parseFloat(contributionHours);
-    const earned = hours * selectedProject.rewardRate;
-
-    const existingContribution = contributions.find(c => c.projectId === selectedProject.id);
-    
-    if (existingContribution) {
-      setContributions(contributions.map(c => 
-        c.projectId === selectedProject.id
-          ? { ...c, hours: c.hours + hours, earned: c.earned + earned }
-          : c
-      ));
+  const toggleContribution = (projectId: string) => {
+    if (activeContributions.includes(projectId)) {
+      setActiveContributions(activeContributions.filter(id => id !== projectId));
     } else {
-      setContributions([
-        ...contributions,
-        {
-          projectId: selectedProject.id,
-          projectName: selectedProject.name,
-          hours,
-          earned,
-        }
-      ]);
+      setActiveContributions([...activeContributions, projectId]);
     }
-
-    setSelectedProject(null);
-    setContributionHours('1');
   };
 
-  const totalHours = contributions.reduce((sum, c) => sum + c.hours, 0);
-  const totalEarned = contributions.reduce((sum, c) => sum + c.earned, 0);
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl sm:text-4xl font-bold mb-2">DeSci Contributions</h1>
-        <p className="text-text-secondary">Contribute to scientific research and earn rewards</p>
+        <h2 className="text-2xl sm:text-3xl font-bold mb-2">DeSci Contributions</h2>
+        <p className="text-sm sm:text-base text-text-secondary">
+          Earn rewards by contributing to decentralized scientific research
+        </p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-        <div className="card">
-          <p className="text-text-secondary mb-2">Total Hours Contributed</p>
-          <p className="text-2xl sm:text-3xl font-bold">{totalHours.toFixed(1)} hrs</p>
+        <div className="glow-card">
+          <div className="flex items-center space-x-3 mb-2">
+            <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
+              <Cpu className="w-5 h-5 text-purple-400" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm text-text-secondary">Total Compute</p>
+              <p className="text-lg sm:text-xl font-bold">24.5 hrs</p>
+            </div>
+          </div>
         </div>
-        <div className="card">
-          <p className="text-text-secondary mb-2">Total Earned</p>
-          <p className="text-2xl sm:text-3xl font-bold text-success">${totalEarned.toFixed(2)}</p>
+        
+        <div className="glow-card">
+          <div className="flex items-center space-x-3 mb-2">
+            <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
+              <Database className="w-5 h-5 text-blue-400" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm text-text-secondary">Data Shared</p>
+              <p className="text-lg sm:text-xl font-bold">12.3 GB</p>
+            </div>
+          </div>
         </div>
-        <div className="card">
-          <p className="text-text-secondary mb-2">Active Projects</p>
-          <p className="text-2xl sm:text-3xl font-bold">{contributions.length}</p>
+        
+        <div className="glow-card">
+          <div className="flex items-center space-x-3 mb-2">
+            <div className="w-10 h-10 bg-accent/20 rounded-lg flex items-center justify-center">
+              <Zap className="w-5 h-5 text-accent" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm text-text-secondary">Rewards Earned</p>
+              <p className="text-lg sm:text-xl font-bold text-accent">$234.56</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* My Contributions */}
-      {contributions.length > 0 && (
-        <div>
-          <h2 className="text-2xl font-bold mb-4">My Contributions</h2>
-          <div className="space-y-3">
-            {contributions.map((contribution) => (
-              <div key={contribution.projectId} className="card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center space-x-3">
-                  <CheckCircle className="w-5 h-5 text-success flex-shrink-0" />
-                  <div className="min-w-0">
-                    <p className="font-semibold truncate">{contribution.projectName}</p>
-                    <p className="text-text-secondary text-sm">{contribution.hours.toFixed(1)} hours contributed</p>
-                  </div>
-                </div>
-                <div className="text-right sm:text-left">
-                  <p className="text-success font-semibold">${contribution.earned.toFixed(2)}</p>
-                  <p className="text-text-secondary text-sm">earned</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Available Projects */}
-      <div>
-        <h2 className="text-2xl font-bold mb-4">Available Projects</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {projects.map((project) => (
+      {/* Projects Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        {projects.map((project) => {
+          const isActive = activeContributions.includes(project.id);
+          
+          return (
             <div key={project.id} className="glow-card">
-              <div className="flex items-start space-x-4 mb-4">
-                <div className={`p-3 rounded-lg ${
-                  project.category === 'Compute' ? 'bg-primary/20 text-primary' : 'bg-warning/20 text-warning'
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <h3 className="text-lg sm:text-xl font-bold mb-1">{project.name}</h3>
+                  <p className="text-xs sm:text-sm text-text-secondary mb-3">{project.description}</p>
+                </div>
+                {isActive && (
+                  <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 ml-2" />
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  project.category === 'Compute'
+                    ? 'bg-purple-500/20 text-purple-400'
+                    : 'bg-blue-500/20 text-blue-400'
                 }`}>
-                  {project.category === 'Compute' ? (
-                    <Cpu className="w-6 h-6" />
-                  ) : (
-                    <Database className="w-6 h-6" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xl font-semibold mb-1">{project.name}</h3>
-                  <p className="text-text-secondary text-sm mb-3">{project.description}</p>
-                  
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <p className="text-text-secondary text-xs mb-1">Reward Rate</p>
-                      <p className="font-semibold text-success">${project.rewardRate}/hr</p>
-                    </div>
-                    <div>
-                      <p className="text-text-secondary text-xs mb-1">Participants</p>
-                      <p className="font-semibold">{project.participants.toLocaleString()}</p>
-                    </div>
-                  </div>
+                  {project.category}
+                </span>
+                <span className="px-3 py-1 rounded-full text-xs font-medium bg-accent/20 text-accent">
+                  {project.reward}
+                </span>
+              </div>
 
-                  <button
-                    onClick={() => setSelectedProject(project)}
-                    className="btn-primary w-full"
-                  >
-                    Contribute Now
-                  </button>
+              <div className="mb-4">
+                <div className="flex items-center justify-between text-xs sm:text-sm mb-2">
+                  <span className="text-text-secondary">Progress</span>
+                  <span className="font-medium">{project.progress}%</span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-2">
+                  <div
+                    className="bg-gradient-to-r from-primary to-accent h-2 rounded-full transition-all duration-500"
+                    style={{ width: `${project.progress}%` }}
+                  />
                 </div>
               </div>
+
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-xs sm:text-sm text-text-secondary">
+                  {project.contributors.toLocaleString()} contributors
+                </span>
+              </div>
+
+              <button
+                onClick={() => toggleContribution(project.id)}
+                className={`w-full py-3 rounded-md font-medium transition-all duration-250 ${
+                  isActive
+                    ? 'bg-warning/20 text-warning hover:bg-warning/30'
+                    : 'bg-primary/20 text-accent hover:bg-primary/30'
+                }`}
+              >
+                {isActive ? 'Stop Contributing' : 'Start Contributing'}
+              </button>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
-
-      {/* Contribution Modal */}
-      {selectedProject && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="card max-w-md w-full">
-            <h2 className="text-2xl font-bold mb-4">Contribute to Project</h2>
-            <h3 className="text-lg font-semibold mb-6 text-text-secondary">{selectedProject.name}</h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Contribution Duration (hours)
-                </label>
-                <input
-                  type="number"
-                  value={contributionHours}
-                  onChange={(e) => setContributionHours(e.target.value)}
-                  className="input w-full"
-                  min="0.5"
-                  step="0.5"
-                />
-              </div>
-
-              <div className="card bg-primary/10 border-primary/30">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-text-secondary">Estimated Earnings</span>
-                  <span className="text-2xl font-bold text-success">
-                    ${(parseFloat(contributionHours || '0') * selectedProject.rewardRate).toFixed(2)}
-                  </span>
-                </div>
-                <p className="text-sm text-text-secondary">
-                  Based on {selectedProject.rewardRate} $/hr reward rate
-                </p>
-              </div>
-
-              <div className="flex items-start space-x-2 p-3 bg-gray-800 rounded-md">
-                <Zap className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                <p className="text-sm text-text-secondary">
-                  This transaction will be gasless thanks to Abstract's account abstraction
-                </p>
-              </div>
-
-              <div className="flex space-x-3 pt-4">
-                <button
-                  onClick={handleContribute}
-                  className="btn-primary flex-1"
-                  disabled={!contributionHours || parseFloat(contributionHours) <= 0}
-                >
-                  Start Contributing
-                </button>
-                <button
-                  onClick={() => setSelectedProject(null)}
-                  className="btn-secondary flex-1"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

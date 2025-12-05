@@ -17,6 +17,16 @@ export default {
         warning: 'hsl(45, 95%, 55%)',
         error: 'hsl(0, 80%, 65%)',
       },
+      borderRadius: {
+        'sm': '6px',
+        'md': '10px',
+        'lg': '16px',
+      },
+      boxShadow: {
+        'card': '0 8px 24px hsla(142, 76%, 36%, 0.12)',
+        'button': '0 4px 12px hsla(142, 76%, 36%, 0.2)',
+        'glow': '0 0 20px hsla(142, 76%, 50%, 0.4)',
+      },
       spacing: {
         'xs': '4px',
         'sm': '8px',
@@ -25,27 +35,20 @@ export default {
         'xl': '32px',
         '2xl': '48px',
       },
-      borderRadius: {
-        'sm': '6px',
-        'md': '10px',
-        'lg': '16px',
-        'full': '9999px',
-      },
-      boxShadow: {
-        'card': '0 8px 24px hsla(142, 76%, 36%, 0.12)',
-        'button': '0 4px 12px hsla(142, 76%, 36%, 0.2)',
-        'glow': '0 0 20px hsla(142, 76%, 50%, 0.4)',
-      },
       animation: {
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
+        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'float': 'float 3s ease-in-out infinite',
       },
       keyframes: {
-        glow: {
-          '0%': { boxShadow: '0 0 5px hsla(142, 76%, 50%, 0.2)' },
-          '100%': { boxShadow: '0 0 20px hsla(142, 76%, 50%, 0.6)' },
-        }
-      }
+        'pulse-glow': {
+          '0%, 100%': { opacity: 1, boxShadow: '0 0 20px hsla(142, 76%, 50%, 0.4)' },
+          '50%': { opacity: 0.8, boxShadow: '0 0 30px hsla(142, 76%, 50%, 0.6)' },
+        },
+        'float': {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+      },
     },
   },
   plugins: [],
